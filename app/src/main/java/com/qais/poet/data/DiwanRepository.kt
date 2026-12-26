@@ -4,6 +4,7 @@ import android.content.Context
 import com.qais.poet.model.ArabicMeter
 import com.qais.poet.model.GeneratedPoem
 import com.qais.poet.model.PoemVerse
+import com.qais.poet.model.PoeticSchool
 import com.qais.poet.model.PoetryStyle
 import com.qais.poet.model.PoetryTheme
 import com.qais.poet.model.RhymeFamily
@@ -68,6 +69,7 @@ class DiwanRepository(context: Context) {
         obj.put("theme", poem.theme.id)
         obj.put("rhyme", poem.rhyme.id)
         obj.put("meter", poem.meter?.id ?: "")
+        obj.put("school", poem.school.id)
         obj.put("topic", poem.topic)
         obj.put("createdAtMillis", poem.createdAtMillis)
 
@@ -131,6 +133,7 @@ class DiwanRepository(context: Context) {
             theme = PoetryTheme.fromId(obj.optString("theme", "longing")),
             rhyme = RhymeFamily.fromId(obj.optString("rhyme", "ra")),
             meter = meter,
+            school = PoeticSchool.fromId(obj.optString("school", "auto")),
             verses = verses,
             words = words,
             topic = obj.optString("topic", ""),

@@ -195,6 +195,7 @@ private fun QaisRootApp(
                     onStepCount = viewModel::stepVerseCount,
                     onSelectRhyme = viewModel::selectRhyme,
                     onSelectMeter = viewModel::selectMeter,
+                    onSelectSchool = viewModel::selectSchool,
                     onToggleTheme = viewModel::toggleTheme,
                     onGenerate = viewModel::generatePoem,
                     onReset = viewModel::resetComposer,

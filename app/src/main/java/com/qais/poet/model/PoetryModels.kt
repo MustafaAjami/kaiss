@@ -72,6 +72,22 @@ enum class PoetryStyle(
     }
 }
 
+enum class PoeticSchool(
+    val id: String,
+    val arabicName: String,
+    val subtitle: String
+) {
+    AUTO("auto", "تلقائي (متوازن)", "يمزج قيس بين الجزالة والرقة حسب قصيدتك"),
+    MUTANABBI("mutanabbi", "رُوح المتنبي", "حكمة بليغة، طباق، فخامة وعلوّ همة"),
+    NIZAR("nizar", "رُوح نزار العفيفة", "صور حديثة شفافة، رقة عذبة وموسيقى شجية"),
+    MUALLAQAT("muallaqat", "فحول الجاهلية", "جزالة امرئ القيس وشموخ عنترة والبادية"),
+    WISDOM("wisdom", "حكمة الشافعي", "تأمل عميق، سموّ أخلاقي وصفاء نفس");
+
+    companion object {
+        fun fromId(id: String): PoeticSchool = entries.find { it.id == id } ?: AUTO
+    }
+}
+
 enum class PoemLength(
     val id: String,
     val arabicName: String,
@@ -235,7 +251,8 @@ data class PoemVerse(
     val id: String = UUID.randomUUID().toString(),
     val firstHemistich: String,
     val secondHemistich: String? = null,
-    val embeddedWord: String? = null
+    val embeddedWord: String? = null,
+    val semanticConceptId: String? = null
 ) {
     fun formattedLine(): String = if (secondHemistich.isNullOrBlank()) {
         firstHemistich
@@ -257,7 +274,8 @@ data class PoemRequest(
     val verseCount: Int = 4,
     val rhyme: RhymeFamily = RhymeFamily.AUTO,
     val meter: ArabicMeter = ArabicMeter.AUTO,
-    val explicitTheme: PoetryTheme? = null
+    val explicitTheme: PoetryTheme? = null,
+    val school: PoeticSchool = PoeticSchool.AUTO
 )
 
 data class GeneratedPoem(
@@ -269,6 +287,7 @@ data class GeneratedPoem(
     val theme: PoetryTheme,
     val rhyme: RhymeFamily,
     val meter: ArabicMeter?,
+    val school: PoeticSchool = PoeticSchool.AUTO,
     val verses: List<PoemVerse>,
     val words: List<String>,
     val topic: String,
@@ -277,6 +296,10 @@ data class GeneratedPoem(
 ) {
     fun metadataLine(): String = buildString {
         append(style.fullArabicTitle)
+        if (school != PoeticSchool.AUTO) {
+            append(" • ")
+            append(school.arabicName)
+        }
         if (meter != null && meter != ArabicMeter.AUTO) {
             append(" • ")
             append(meter.arabicName)
@@ -288,6 +311,17 @@ data class GeneratedPoem(
     }
 
     fun bodyText(): String = verses.joinToString("\n") { it.formattedLine() }
+
+    /**
+     * Unified formatted text suitable for a single continuous poetry box.
+     */
+    fun unifiedDisplayText(): String = verses.joinToString("\n\n") { v ->
+        if (!v.secondHemistich.isNullOrBlank()) {
+            "${v.firstHemistich}\n✦   ${v.secondHemistich}"
+        } else {
+            v.firstHemistich
+        }
+    }
 
     fun speechText(): String = buildString {
         append(title)

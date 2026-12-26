@@ -1,6 +1,7 @@
 package com.qais.poet.engine
 
 import com.qais.poet.model.ArabicMeter
+import com.qais.poet.model.PoeticSchool
 import com.qais.poet.model.PoetryStyle
 import com.qais.poet.model.PoetryTheme
 import com.qais.poet.model.RhymeFamily
@@ -8,7 +9,7 @@ import com.qais.poet.model.RhymeFamily
 object ArabicTextProcessor {
 
     private val DIACRITICS_REGEX = Regex("[\u064B-\u065F\u0670\u0640]")
-    private val WORD_SPLIT_REGEX = Regex("[،,;\\n|/]+")
+    private val EXPLICIT_DELIM_REGEX = Regex("[،,;\\n|/]+")
 
     const val REFUSAL_TEXT: String =
         "اعذرني يا صديقي 🤍\n" +
@@ -38,10 +39,10 @@ object ArabicTextProcessor {
             "وداع", "فراق", "رحيل", "بعد", "هجر", "غياب", "عتاب", "دموع", "حزين", "حزن", "الم", "جرح", "ودعت", "فقد", "رثاء"
         ),
         PoetryTheme.PRIDE to listOf(
-            "فخر", "حماس", "حماسي", "شجاع", "سيف", "خيل", "عز", "عزه", "مجد", "كرامه", "شهامه", "نصر", "قوه", "ابطال", "فارس", "همه", "شموخ"
+            "فخر", "حماس", "حماسي", "شجاع", "سيف", "خيل", "عز", "عزه", "مجد", "كرامه", "شهامه", "نصر", "قوه", "ابطال", "فارس", "همه", "شموخ", "متنبي"
         ),
         PoetryTheme.WISDOM to listOf(
-            "حكمه", "حكم", "صبر", "دنيا", "زمان", "عمر", "تامل", "تجربه", "عقل", "نصيحه", "حقيقه", "ايام", "قدر", "حياه", "تواضع"
+            "حكمه", "حكم", "صبر", "دنيا", "زمان", "عمر", "تامل", "تجربه", "عقل", "نصيحه", "حقيقه", "ايام", "قدر", "حياه", "تواضع", "شافعي"
         ),
         PoetryTheme.FRIENDSHIP to listOf(
             "صديق", "صداقه", "رفيق", "اخ", "اخوه", "خوي", "صاحب", "وفاء", "صحبه", "عشره", "سند", "رفقه", "زميل"
@@ -50,19 +51,19 @@ object ArabicTextProcessor {
             "زواج", "عرس", "فرح", "تهنئه", "مبروك", "عيد", "نجاح", "تخرج", "سعاده", "بهجه", "عريس", "عروس", "حفل", "افراح", "مولود"
         ),
         PoetryTheme.HOMELAND to listOf(
-            "وطن", "غربه", "سفر", "بلاد", "ارض", "دار", "ديار", "تراب", "منفي", "مغترب", "مسافر", "شام", "مصر", "يمن", "عراق", "فلسطين", "قدس", "سعوديه", "اردن", "مغرب", "تونس", "جزائر"
+            "وطن", "غربه", "سفر", "بلاد", "ارض", "دار", "ديار", "تراب", "منفي", "مغترب", "مسافر", "شام", "دمشق", "مصر", "يمن", "عراق", "فلسطين", "قدس", "سعوديه", "اردن", "مغرب", "تونس", "جزائر"
         ),
         PoetryTheme.NIGHT_COFFEE to listOf(
             "قهوه", "فنجان", "دله", "هيل", "ليل", "سهر", "قمر", "نجوم", "نجم", "صباح", "فجر", "هدوء", "شاي", "مقهي"
         ),
         PoetryTheme.NATURE to listOf(
-            "مطر", "غيم", "سحاب", "بحر", "موج", "ورد", "زهر", "ربيع", "شمس", "نسيم", "ريح", "نهر", "جبل", "شجر", "عصفور", "طبيعه"
+            "مطر", "غيم", "سحاب", "بحر", "موج", "ورد", "زهر", "ربيع", "شمس", "نسيم", "ريح", "نهر", "جبل", "شجر", "عصفور", "طبيعه", "ياسمين"
         ),
         PoetryTheme.HOPE_PRAYER to listOf(
             "امل", "دعاء", "الله", "رب", "تفاؤل", "فرج", "طمانينه", "نور", "فجر", "توبة", "سكينه", "يقين", "شكر", "بركه", "رحمه"
         ),
         PoetryTheme.CHASTE_LOVE to listOf(
-            "حب", "حبيب", "حبيبي", "زوجتي", "زوجي", "غزل", "عشق", "قلب", "قلبي", "عيونك", "عينيك", "نظره", "غرام", "هيام", "محبوب", "ود", "عفيف", "خطيبتي"
+            "حب", "حبيب", "حبيبي", "زوجتي", "زوجي", "غزل", "عشق", "قلب", "قلبي", "عيونك", "عينيك", "نظره", "غرام", "هيام", "محبوب", "ود", "عفيف", "خطيبتي", "نزار"
         ),
         PoetryTheme.LONGING to listOf(
             "شوق", "حنين", "انتظار", "ذكرى", "ذكريات", "طيف", "غياب", "اشتياق", "وحشتني", "مشتاق", "لهفه", "بالي", "رساله"
@@ -91,14 +92,58 @@ object ArabicTextProcessor {
         return EROTIC_WORDS.any { bad -> norm.contains(normalizeArabic(bad)) }
     }
 
+    /**
+     * Parses user words intelligently:
+     * - Splits on Arabic/Latin commas, semicolons, newlines, slashes, pipes.
+     * - If the user typed space-separated words WITHOUT commas (e.g. "ليل قمر حنين سفر"),
+     *   splits them into individual words so they are NEVER crammed into a single verse!
+     */
     fun parseWords(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
+        val hasExplicitDelimiters = EXPLICIT_DELIM_REGEX.containsMatchIn(raw)
+        val rawChunks = if (hasExplicitDelimiters) {
+            raw.split(EXPLICIT_DELIM_REGEX)
+        } else {
+            val wsTokens = raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+            if (wsTokens.size == 2 && wsTokens[1].startsWith("ال") && !wsTokens[0].startsWith("ال")) {
+                // Keep 2-word Arabic construct phrases like "ضوء القمر" or "حب الوطن" together
+                listOf(wsTokens.joinToString(" "))
+            } else {
+                wsTokens
+            }
+        }
+
         val seen = LinkedHashSet<String>()
-        raw.split(WORD_SPLIT_REGEX)
-            .map { it.trim().trim('"', '\'', '«', '»', '.', '!', '؟') }
-            .filter { it.isNotBlank() }
-            .forEach { seen.add(it) }
+        val ignoredConnectors = setOf("و", "او", "أو", "ثم", "مع", "في", "من", "عن", "على", "الى", "إلى")
+
+        for (chunk in rawChunks) {
+            val cleaned = chunk.trim().trim('"', '\'', '«', '»', '.', '!', '؟', '-')
+            if (cleaned.isBlank()) continue
+            val subParts = cleaned.split(Regex("\\s+")).filter { it.isNotBlank() }
+            if (subParts.size >= 4) {
+                // Even inside a comma-separated chunk, break long unseparated lists
+                subParts.forEach { token ->
+                    val t = token.trim()
+                    if (t.length >= 2 && normalizeArabic(t) !in ignoredConnectors) {
+                        seen.add(t)
+                    }
+                }
+            } else if (normalizeArabic(cleaned) !in ignoredConnectors) {
+                seen.add(cleaned)
+            }
+        }
         return seen.toList()
+    }
+
+    /**
+     * Extracts the normalized final word of a verse to prevent Iita' (repeating the exact same rhyme word).
+     */
+    fun extractRhymeWord(verseText: String): String {
+        val cleaned = normalizeArabic(verseText)
+            .replace(Regex("[^\\u0621-\\u064Aa-z0-9\\s]"), " ")
+            .trim()
+        val last = cleaned.split(Regex("\\s+")).lastOrNull().orEmpty()
+        return if (last.startsWith("ال") && last.length > 3) last.drop(2) else last
     }
 
     fun detectTheme(words: List<String>, topic: String, explicitTheme: PoetryTheme? = null): PoetryTheme {
@@ -137,6 +182,17 @@ object ArabicTextProcessor {
         }
     }
 
+    fun detectSchoolFromText(text: String): PoeticSchool? {
+        val norm = normalizeArabic(text)
+        return when {
+            norm.contains("المتنبي") || norm.contains("متنبي") -> PoeticSchool.MUTANABBI
+            norm.contains("نزار") || norm.contains("قباني") -> PoeticSchool.NIZAR
+            norm.contains("امرو القيس") || norm.contains("امرؤ القيس") || norm.contains("عنتر") || norm.contains("معلقات") -> PoeticSchool.MUALLAQAT
+            norm.contains("الشافعي") || norm.contains("المعري") || norm.contains("حكمه") -> PoeticSchool.WISDOM
+            else -> null
+        }
+    }
+
     fun detectRhymeFromText(text: String): RhymeFamily? {
         val norm = normalizeArabic(text)
         return when {
@@ -168,7 +224,6 @@ object ArabicTextProcessor {
 
     fun detectVerseCountFromText(text: String): Int? {
         val norm = normalizeArabic(text)
-        // Check Arabic/Western digits first
         val digitMatch = Regex("(\\d{1,2})").find(
             norm.replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
                 .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
@@ -202,7 +257,8 @@ object ArabicTextProcessor {
             "قيس", "الشاعر", "جاهليه", "جاهلي", "فصيحه", "فصيح", "عموديه", "عمودي", "نثريه", "نثري",
             "شاميه", "شامي", "نبطيه", "نبطي", "مصريه", "مصري", "قصيره", "متوسطه", "طويله", "بيت",
             "بيتين", "سطر", "اسطر", "قافيه", "بحر", "تضم", "تحتوي", "كلمات", "كلمه", "موضوع", "لو",
-            "سمحت", "فضلك", "جميله", "رائعه", "جديده", "اعطني", "هات", "قل", "تكون"
+            "سمحت", "فضلك", "جميله", "رائعه", "جديده", "اعطني", "هات", "قل", "تكون", "باسلوب",
+            "اسلوب", "مثل", "المتنبي", "نزار", "قباني", "الشافعي", "عنتره", "مدرسه"
         )
         val rawTokens = text
             .replace(Regex("[،,;:.!؟?()«»\"']"), " ")
@@ -225,8 +281,7 @@ object ArabicTextProcessor {
         for (w in words) {
             val clean = normalizeArabic(w)
             if (clean.length < 2) continue
-            val last = clean.last()
-            when (last) {
+            when (clean.last()) {
                 'ر' -> return RhymeFamily.RA
                 'م' -> return RhymeFamily.MEEM
                 'ل' -> return RhymeFamily.LAM

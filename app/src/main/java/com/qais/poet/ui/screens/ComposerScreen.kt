@@ -61,6 +61,7 @@ import com.qais.poet.engine.QaisPoetryEngine
 import com.qais.poet.model.ArabicMeter
 import com.qais.poet.model.GeneratedPoem
 import com.qais.poet.model.PoemLength
+import com.qais.poet.model.PoeticSchool
 import com.qais.poet.model.PoetryStyle
 import com.qais.poet.model.PoetryTheme
 import com.qais.poet.model.RhymeFamily
@@ -80,6 +81,7 @@ fun ComposerScreen(
     onStepCount: (Int) -> Unit,
     onSelectRhyme: (RhymeFamily) -> Unit,
     onSelectMeter: (ArabicMeter) -> Unit,
+    onSelectSchool: (PoeticSchool) -> Unit,
     onToggleTheme: (PoetryTheme) -> Unit,
     onGenerate: () -> Unit,
     onReset: () -> Unit,
@@ -133,7 +135,7 @@ fun ComposerScreen(
 
             // Words input + suggestions
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FieldLabel("كلمات القصيدة", "افصل بينها بفاصلة — ستظهر كلها في القصيدة")
+                FieldLabel("كلمات القصيدة", "يُوظِّف قيس كلماتك أو مرادفاتها ومشتقاتها عبر الأبيات بما يخدم المعنى")
                 QaisTextField(
                     value = state.wordsInput,
                     onValueChange = onWordsChange,
@@ -226,6 +228,38 @@ fun ComposerScreen(
                             )
                         } else {
                             Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+
+            // Poetic School / Master Poets Inspiration Selector
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FieldLabel("روح الإلهام والمدرسة الشعرية", state.selectedSchool.subtitle)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    PoeticSchool.entries.forEach { school ->
+                        val active = state.selectedSchool == school
+                        Surface(
+                            onClick = { onSelectSchool(school) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (active) QaisColors.GoldSoftBg else QaisColors.InputBg,
+                            border = BorderStroke(
+                                1.dp,
+                                if (active) QaisColors.GoldPrimary else QaisColors.SubtleBorder
+                            )
+                        ) {
+                            Text(
+                                text = school.arabicName,
+                                color = if (active) QaisColors.GoldChampagne else QaisColors.ParchmentText,
+                                fontSize = 12.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                            )
                         }
                     }
                 }

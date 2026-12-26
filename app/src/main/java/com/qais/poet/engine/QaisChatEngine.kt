@@ -137,6 +137,7 @@ class QaisChatEngine(
         val count = ArabicTextProcessor.detectVerseCountFromText(raw) ?: 4
         val rhyme = ArabicTextProcessor.detectRhymeFromText(raw) ?: RhymeFamily.AUTO
         val meter = ArabicTextProcessor.detectMeterFromText(raw) ?: ArabicMeter.AUTO
+        val school = ArabicTextProcessor.detectSchoolFromText(raw) ?: com.qais.poet.model.PoeticSchool.AUTO
         val keywords = ArabicTextProcessor.extractNaturalKeywords(raw)
 
         val poem = poetryEngine.generatePoem(
@@ -146,7 +147,8 @@ class QaisChatEngine(
                 style = style,
                 verseCount = count,
                 rhyme = rhyme,
-                meter = meter
+                meter = meter,
+                school = school
             )
         )
         val formatted = "${poem.greeting}\n\n${poem.bodyText()}\n\n${poem.closingNote}"
@@ -154,9 +156,10 @@ class QaisChatEngine(
     }
 
     private fun handlePoemModification(raw: String, norm: String, lastPoem: GeneratedPoem): QaisReply {
-        var newStyle = ArabicTextProcessor.detectStyleFromText(raw) ?: lastPoem.style
+        val newStyle = ArabicTextProcessor.detectStyleFromText(raw) ?: lastPoem.style
         var newRhyme = ArabicTextProcessor.detectRhymeFromText(raw) ?: lastPoem.rhyme
         val newMeter = ArabicTextProcessor.detectMeterFromText(raw) ?: (lastPoem.meter ?: ArabicMeter.AUTO)
+        val newSchool = ArabicTextProcessor.detectSchoolFromText(raw) ?: lastPoem.school
         var newCount = ArabicTextProcessor.detectVerseCountFromText(raw) ?: lastPoem.verses.size
         var newTheme: PoetryTheme? = lastPoem.theme
         val words = lastPoem.words.toMutableList()
@@ -194,7 +197,8 @@ class QaisChatEngine(
                 verseCount = newCount,
                 rhyme = newRhyme,
                 meter = newMeter,
-                explicitTheme = newTheme
+                explicitTheme = newTheme,
+                school = newSchool
             )
         )
         val intro = "على عينَيَّ ورأسي يا صديقي — عدَّلتُ لك القصيدة كما طلبتَ (${updatedPoem.metadataLine()}):"

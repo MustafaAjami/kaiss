@@ -11,6 +11,7 @@ import com.qais.poet.model.ChatMessage
 import com.qais.poet.model.GeneratedPoem
 import com.qais.poet.model.PoemLength
 import com.qais.poet.model.PoemRequest
+import com.qais.poet.model.PoeticSchool
 import com.qais.poet.model.PoetryStyle
 import com.qais.poet.model.PoetryTheme
 import com.qais.poet.model.RhymeFamily
@@ -36,6 +37,7 @@ data class QaisUiState(
     val verseCount: Int = PoemLength.SHORT.defaultVerses,
     val selectedRhyme: RhymeFamily = RhymeFamily.AUTO,
     val selectedMeter: ArabicMeter = ArabicMeter.AUTO,
+    val selectedSchool: PoeticSchool = PoeticSchool.AUTO,
     val selectedTheme: PoetryTheme? = null,
     val currentPoem: GeneratedPoem? = null,
     val refusalMessage: String? = null,
@@ -129,6 +131,10 @@ class QaisViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(selectedMeter = meter) }
     }
 
+    fun selectSchool(school: PoeticSchool) {
+        _uiState.update { it.copy(selectedSchool = school) }
+    }
+
     fun toggleTheme(theme: PoetryTheme) {
         _uiState.update { state ->
             val next = if (state.selectedTheme == theme) null else theme
@@ -163,7 +169,8 @@ class QaisViewModel(application: Application) : AndroidViewModel(application) {
                 verseCount = state.verseCount,
                 rhyme = state.selectedRhyme,
                 meter = state.selectedMeter,
-                explicitTheme = state.selectedTheme
+                explicitTheme = state.selectedTheme,
+                school = state.selectedSchool
             )
         )
         _uiState.update {
@@ -197,6 +204,7 @@ class QaisViewModel(application: Application) : AndroidViewModel(application) {
                 verseCount = PoemLength.SHORT.defaultVerses,
                 selectedRhyme = RhymeFamily.AUTO,
                 selectedMeter = ArabicMeter.AUTO,
+                selectedSchool = PoeticSchool.AUTO,
                 selectedTheme = null,
                 currentPoem = null,
                 refusalMessage = null,
