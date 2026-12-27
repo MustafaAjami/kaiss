@@ -5,7 +5,8 @@
 ## 📲 تحميل ملف التطبيق (APK) مباشرةً
 يمكنك تحميل ملف التطبيق الجاهز وتنصيبه مباشرةً على أي هاتف أندرويد متوافق (**Android 6.0 فأعلى**):
 
-- **[تحميل QaisPoet-v2.1.0.apk مباشرة](releases/QaisPoet-v2.1.0.apk)** *(اضغط على الرابط ثم اختر **Download raw file**)*
+- **صفحة المشاركة والتنزيل التلقائي:** https://mustafaajami.github.io/kaiss/
+- **رابط ملف APK المباشر الدائم:** https://github.com/MustafaAjami/kaiss/releases/latest/download/kaiss.apk
 
 ---
 
