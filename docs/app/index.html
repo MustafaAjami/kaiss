@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>قيس الشاعر — توليد الشعر العربي</title>
+  <meta name="theme-color" content="#0c0b1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="قيس الشاعر">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    :root { --bg: #0c0b1e; --card: #171430; --gold: #d4af37; --gold2: #f4df96; --ink: #f5eeda; --muted: #b6aecb; }
+    body { margin: 0; background: linear-gradient(180deg,#13102b,#090817); color: var(--ink); font-family: "Tajawal",-apple-system,"Segoe UI",Tahoma,sans-serif; min-height: 100vh; padding-bottom: 76px; }
+    header { background: rgba(23,20,48,.92); border-bottom: 1px solid rgba(212,175,55,.35); padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+    .head { max-width: 700px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .head img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+    .head h1 { margin: 0; font-size: 20px; color: var(--gold2); }
+    .head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    main { max-width: 700px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid rgba(212,175,55,.25); border-radius: 20px; padding: 15px; margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: var(--gold2); font-weight: 700; margin-bottom: 6px; }
+    input[type="text"], textarea, select { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid rgba(255,255,255,.16); background: #0e0c22; color: var(--ink); font-family: inherit; font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); color: #e4dff2; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--gold); color: #161205; border-color: var(--gold); }
+    .btn { border: 0; border-radius: 14px; padding: 11px 16px; font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: #161205; }
+    .btn-ghost { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.14); }
+    .poem-box { background: radial-gradient(circle at top, rgba(212,175,55,.12), transparent 60%), #110e27; border: 1.5px solid rgba(212,175,55,.48); border-radius: 22px; padding: 18px 14px; text-align: center; margin-bottom: 12px; }
+    .poem-title { font-size: 21px; font-weight: 900; color: var(--gold2); margin: 0 0 4px; }
+    .poem-meta { font-size: 12px; color: var(--gold); margin-bottom: 14px; }
+    .verse { margin: 10px 0; line-height: 1.95; font-size: 16.5px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.025); }
+    .hem2 { color: #e5dcf7; display: block; }
+    .poem-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .bubble { padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; max-width: 92%; line-height: 1.75; font-size: 14.5px; }
+    .bubble.qais { background: #1e193d; border: 1px solid rgba(212,175,55,.3); margin-left: auto; }
+    .bubble.user { background: rgba(212,175,55,.18); border: 1px solid rgba(212,175,55,.45); margin-right: auto; }
+    nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: #120f26; border-top: 1px solid rgba(212,175,55,.25); display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
+    nav.tabs button { flex: 1; border: 0; background: transparent; padding: 9px 4px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    nav.tabs button.active { color: var(--gold2); background: rgba(212,175,55,.12); border-top: 2.5px solid var(--gold); }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #161205; padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 800; z-index: 9999; display: none; }
+    .ios-bar { position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 999; background: rgba(19,16,43,.97); color: #f4df96; border: 1px solid var(--gold); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; display: none; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head">
+      <img src="poet.jpg" alt="قيس الشاعر">
+      <div><h1>قيس الشاعر</h1><p>توليد القصائد العربية العفيفة بـ 7 أنماط • يعمل بلا إنترنت</p></div>
+    </div>
+  </header>
+  <main id="content"></main>
+  <div id="toast" class="toast"></div>
+  <div id="iosBar" class="ios-bar">
+    <div style="flex:1"><strong style="color:#d4af37">لتثبيت قيس الشاعر على الآيفون:</strong> اضغط <b>مشاركة ⬆</b> في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
+    <button id="closeIosBar" class="btn btn-gold" style="padding:4px 10px">✕</button>
+  </div>
+  <nav class="tabs">
+    <button data-tab="composer" class="active"><span>✍️</span>أنشِد</button>
+    <button data-tab="chat"><span>💬</span>مجلس قيس</button>
+    <button data-tab="diwan"><span>📚</span>الديوان</button>
+    <button data-tab="arud"><span>📖</span>العروض</button>
+  </nav>
+  <script>
+  (async function () {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIOS && !standalone) {
+      const b = document.getElementById('iosBar'); b.style.display = 'flex';
+      document.getElementById('closeIosBar').onclick = () => b.style.display = 'none';
+    }
+
+    const STYLES = [
+      { id:'jahli', name:'جاهلي' }, { id:'amoudi', name:'عمودي' }, { id:'fasih', name:'فصيح' },
+      { id:'nabati', name:'نبطي' }, { id:'shami', name:'شامي' }, { id:'masri', name:'مصري' }, { id:'nathri', name:'نثري' }
+    ];
+    const RHYMES = [
+      { id:'auto', name:'تلقائي ✦' }, { id:'ra', name:'الراء' }, { id:'meem', name:'الميم' },
+      { id:'lam', name:'اللام' }, { id:'noon', name:'النون' }, { id:'dal', name:'الدال' }, { id:'ba', name:'الباء' }, { id:'ain', name:'العين' }
+    ];
+    const METERS = [
+      { name:'بحر الكامل', t:'مُتَفَاعِلُنْ مُتَفَاعِلُنْ مُتَفَاعِلُنْ', v:'كَمُلَ الجَمَالُ مِنَ البُحُورِ الكَامِلُ ✦ مُتَفَاعِلُنْ مُتَفَاعِلُنْ مُتَفَاعِلُ' },
+      { name:'بحر الطويل', t:'فَعُولُنْ مَفَاعِيلُنْ فَعُولُنْ مَفَاعِيلُنْ', v:'طَوِيلٌ لَهُ دُونَ البُحُورِ فَضَائِلُ ✦ فَعُولُنْ مَفَاعِيلُنْ فَعُولُنْ مَفَاعِلُ' },
+      { name:'بحر البسيط', t:'مُسْتَفْعِلُنْ فَاعِلُنْ مُسْتَفْعِلُنْ فَاعِلُنْ', v:'إِنَّ البَسِيطَ لَدَيْهِ يُبْسَطُ الأَمَلُ ✦ مُسْتَفْعِلُنْ فَاعِلُنْ مُسْتَفْعِلُنْ فَعِلُ' },
+      { name:'بحر الوافر', t:'مُفَاعَلَتُنْ مُفَاعَلَتُنْ فَعُولُنْ', v:'بُحُورُ الشِّعْرِ وَافِرُهَا جَمِيلُ ✦ مُفَاعَلَتُنْ مُفَاعَلَتُنْ فَعُولُ' },
+      { name:'بحر الرمل', t:'فَاعِلَاتُنْ فَاعِلَاتُنْ فَاعِلَاتُنْ', v:'رَمَلُ الأَبْحُرِ تَرْوِيهِ الثِّقَاتُ ✦ فَاعِلَاتُنْ فَاعِلَاتُنْ فَاعِلَاتُ' },
+      { name:'بحر المتقارب', t:'فَعُولُنْ فَعُولُنْ فَعُولُنْ فَعُولُنْ', v:'عَنِ المُتَقَارَبِ قَالَ الخَلِيلُ ✦ فَعُولُنْ فَعُولُنْ فَعُولُنْ فَعُولُ' }
+    ];
+    const SUGGESTED = ['الشوق','الأم','الوطن','الفجر','الوفاء','الأمل','القمر','الصداقة'];
+
+    const state = {
+      tab: 'composer', corpus: null, words: '', topic: '', style: 'jahli', rhyme: 'auto', count: 5,
+      poem: null, diwan: JSON.parse(localStorage.getItem('kaiss_diwan') || '[]'),
+      chat: [{ qais: true, text: 'أهلاً بك في مجلس قيس 🌙 اكتب كلماتٍ أو موضوعاً تحبّه وسأنشد لك قصيدةً عربيةً عفيفةً في الحال.' }]
+    };
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pick = (arr) => arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+    const saveDiwan = () => localStorage.setItem('kaiss_diwan', JSON.stringify(state.diwan));
+    function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(() => t.style.display = 'none', 2500); }
+
+    function generatePoem(wordsStr, topicStr, styleId, rhymeId, count) {
+      const c = state.corpus[styleId] || state.corpus.jahli;
+      const rhymeKeys = ['ra','meem','lam','noon','dal','ba','ain'];
+      const chosenRhyme = rhymeId === 'auto' ? pick(rhymeKeys) : rhymeId;
+      const words = (wordsStr + ' ' + topicStr).split(/[،,\s]+/).map((w) => w.trim()).filter((w) => w.length >= 2);
+      const safeWords = words.length ? words : ['الحنين','الأمل','الوفاء'];
+
+      const opPool = c.openings[chosenRhyme] || c.openings.all || Object.values(c.openings)[0] || [];
+      const frPool = c.frames[chosenRhyme] || c.frames.all || Object.values(c.frames)[0] || [];
+      const clPool = c.closings[chosenRhyme] || c.closings.all || Object.values(c.closings)[0] || [];
+
+      const verses = [];
+      const used = new Set();
+      const formatTpl = (tpl, w) => tpl.map((s) => s.replace(/\{w\}/g, w).replace(/\{w2\}/g, safeWords[0]));
+
+      const op = pick(opPool);
+      if (op) { verses.push(formatTpl(op, safeWords[0])); used.add(op[0]); }
+
+      const midCount = Math.max(1, count - 2);
+      const shuffledFrames = [...frPool].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < midCount && shuffledFrames.length; i++) {
+        const tpl = shuffledFrames[i % shuffledFrames.length];
+        const w = safeWords[i % safeWords.length];
+        verses.push(formatTpl(tpl, w));
+      }
+      const cl = pick(clPool);
+      if (cl && verses.length < count) verses.push(formatTpl(cl, safeWords[0]));
+
+      const stObj = STYLES.find((s) => s.id === styleId) || STYLES[0];
+      const rhObj = RHYMES.find((r) => r.id === chosenRhyme) || RHYMES[1];
+      return {
+        id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        title: topicStr.trim() ? `في ${topicStr.trim()}` : `قصيدة «${safeWords[0]}»`,
+        meta: `قصيدة ${stObj.name} • قافية ${rhObj.name} • ${verses.length} أبيات`,
+        verses
+      };
+    }
+
+    function poemText(p) {
+      return p.title + '\n' + p.meta + '\n\n' + p.verses.map((v) => v.length > 1 ? `${v[0]}  ✦  ${v[1]}` : v[0]).join('\n') + '\n\n— قيس الشاعر ✦';
+    }
+    function speakPoem(p) {
+      if (!('speechSynthesis' in window)) { toast('القراءة الصوتية غير مدعومة في هذا المتصفح'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(p.verses.map((v) => v.join('، ')).join('. '));
+      u.lang = 'ar-SA'; u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+      toast('جارٍ إلقاء القصيدة صوتياً 🎙️');
+    }
+    function exportCard(p) {
+      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = Math.max(1080, 440 + p.verses.length * 105);
+      const g = cv.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, cv.width, cv.height);
+      gr.addColorStop(0, '#0b081b'); gr.addColorStop(0.5, '#191335'); gr.addColorStop(1, '#112133');
+      g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
+      g.strokeStyle = 'rgba(212,175,55,.65)'; g.lineWidth = 4; g.strokeRect(36, 36, cv.width - 72, cv.height - 72);
+      g.fillStyle = '#ffe9a8'; g.font = 'bold 48px Tajawal, sans-serif'; g.textAlign = 'center'; g.fillText(p.title, cv.width / 2, 130);
+      g.fillStyle = '#d4af37'; g.font = '28px Tajawal, sans-serif'; g.fillText(p.meta, cv.width / 2, 180);
+      let y = 270;
+      g.fillStyle = '#f5eeda'; g.font = '34px Tajawal, sans-serif';
+      for (const v of p.verses) {
+        g.fillText(v[0], cv.width / 2, y); y += 48;
+        if (v[1]) { g.fillText(v[1], cv.width / 2, y); y += 54; } else y += 22;
+      }
+      g.fillStyle = '#cbbce0'; g.font = 'bold 26px Tajawal, sans-serif'; g.fillText('قيس الشاعر ✦ شعرٌ عفيفٌ نقي', cv.width / 2, cv.height - 75);
+      const a = document.createElement('a'); a.download = 'qais-poem.png'; a.href = cv.toDataURL('image/png'); a.click();
+      toast('تم تنزيل البطاقة الشعرية 🖼️');
+    }
+
+    function renderPoemCard(p) {
+      const saved = state.diwan.some((d) => d.id === p.id);
+      return `
+        <div class="poem-box">
+          <div class="poem-title">${esc(p.title)}</div>
+          <div class="poem-meta">${esc(p.meta)}</div>
+          ${p.verses.map((v) => `<div class="verse">${esc(v[0])}${v[1] ? `<span class="hem2">✦ ${esc(v[1])}</span>` : ''}</div>`).join('')}
+          <div class="poem-actions">
+            <button class="btn btn-gold" data-act="save" data-id="${p.id}">${saved ? '★ محفوظة بالديوان' : '☆ حفظ بالديوان'}</button>
+            <button class="btn btn-ghost" data-act="copy" data-id="${p.id}">📋 نسخ</button>
+            <button class="btn btn-ghost" data-act="speak" data-id="${p.id}">🎙️ إلقاء</button>
+            <button class="btn btn-ghost" data-act="card" data-id="${p.id}">🖼️ بطاقة</button>
+          </div>
+        </div>`;
+    }
+
+    function wirePoemActions(container, poemMap) {
+      container.querySelectorAll('[data-act]').forEach((btn) => btn.onclick = () => {
+        const p = poemMap[btn.dataset.id]; if (!p) return;
+        const act = btn.dataset.act;
+        if (act === 'copy') { navigator.clipboard && navigator.clipboard.writeText(poemText(p)).then(() => toast('تم نسخ القصيدة 🤍')); }
+        else if (act === 'speak') speakPoem(p);
+        else if (act === 'card') exportCard(p);
+        else if (act === 'save') {
+          if (state.diwan.some((d) => d.id === p.id)) { state.diwan = state.diwan.filter((d) => d.id !== p.id); toast('أُزيلت من الديوان'); }
+          else { state.diwan.unshift(p); toast('حُفظت القصيدة في الديوان 🤍'); }
+          saveDiwan(); render();
+        }
+      });
+    }
+
+    function render() {
+      const el = document.getElementById('content');
+      if (!state.corpus) { el.innerHTML = '<div class="card">جارٍ تجهيز مخزون الشعر العربي…</div>'; return; }
+      const poemMap = {};
+      if (state.poem) poemMap[state.poem.id] = state.poem;
+      state.diwan.forEach((p) => poemMap[p.id] = p);
+      state.chat.forEach((m) => { if (m.poem) poemMap[m.poem.id] = m.poem; });
+
+      if (state.tab === 'composer') {
+        el.innerHTML = `
+          <div class="card">
+            <label>الكلمات المفتاحية (افصلها بمسافة أو فاصلة)</label>
+            <input id="wInp" type="text" placeholder="مثل: الشوق، القمر، الوطن…" value="${esc(state.words)}">
+            <div class="chips">${SUGGESTED.map((w) => `<span class="chip" data-sug="${w}">${w}</span>`).join('')}</div>
+            <label style="margin-top:12px">موضوع القصيدة (اختياري)</label>
+            <input id="tInp" type="text" placeholder="مثل: الحنين للأهل، الفجر، الصبر…" value="${esc(state.topic)}">
+            <label style="margin-top:12px">النمط الشعري</label>
+            <div class="chips">${STYLES.map((s) => `<span class="chip ${state.style===s.id?'active':''}" data-st="${s.id}">${s.name}</span>`).join('')}</div>
+            <label style="margin-top:12px">القافية</label>
+            <div class="chips">${RHYMES.map((r) => `<span class="chip ${state.rhyme===r.id?'active':''}" data-rh="${r.id}">${r.name}</span>`).join('')}</div>
+            <label style="margin-top:12px">عدد الأبيات: ${state.count}</label>
+            <div class="chips">${[4,6,8,10,12].map((n) => `<span class="chip ${state.count===n?'active':''}" data-cnt="${n}">${n} أبيات</span>`).join('')}</div>
+            <button id="genBtn" class="btn btn-gold" style="width:100%;margin-top:14px">✦ أنشِد القصيدة الآن</button>
+          </div>
+          ${state.poem ? renderPoemCard(state.poem) : ''}`;
+        document.getElementById('wInp').oninput = (e) => state.words = e.target.value;
+        document.getElementById('tInp').oninput = (e) => state.topic = e.target.value;
+        el.querySelectorAll('[data-sug]').forEach((c) => c.onclick = () => { state.words = state.words ? state.words + '، ' + c.dataset.sug : c.dataset.sug; render(); });
+        el.querySelectorAll('[data-st]').forEach((c) => c.onclick = () => { state.style = c.dataset.st; render(); });
+        el.querySelectorAll('[data-rh]').forEach((c) => c.onclick = () => { state.rhyme = c.dataset.rh; render(); });
+        el.querySelectorAll('[data-cnt]').forEach((c) => c.onclick = () => { state.count = +c.dataset.cnt; render(); });
+        document.getElementById('genBtn').onclick = () => {
+          state.poem = generatePoem(state.words, state.topic, state.style, state.rhyme, state.count);
+          render();
+        };
+        wirePoemActions(el, poemMap);
+      } else if (state.tab === 'chat') {
+        el.innerHTML = `
+          <div>${state.chat.map((m) => `<div class="bubble ${m.qais?'qais':'user'}">${esc(m.text)}${m.poem ? `<div style="margin-top:10px">${renderPoemCard(m.poem)}</div>` : ''}</div>`).join('')}</div>
+          <div class="card" style="display:flex;gap:8px">
+            <input id="cInp" type="text" placeholder="اطلب قصيدة من قيس (مثلاً: قصيدة عن الأمل)…">
+            <button id="cSend" class="btn btn-gold">إرسال</button>
+          </div>`;
+        const send = () => {
+          const inp = document.getElementById('cInp'), txt = inp.value.trim(); if (!txt) return;
+          state.chat.push({ qais: false, text: txt });
+          const p = generatePoem(txt, txt, state.style, 'auto', 5);
+          state.chat.push({ qais: true, text: 'أبشِر، إليك هذه الأبيات العفيفة من قريحتي 🌙', poem: p });
+          render(); window.scrollTo(0, document.body.scrollHeight);
+        };
+        document.getElementById('cSend').onclick = send;
+        document.getElementById('cInp').onkeydown = (e) => { if (e.key === 'Enter') send(); };
+        wirePoemActions(el, poemMap);
+      } else if (state.tab === 'diwan') {
+        el.innerHTML = state.diwan.length
+          ? state.diwan.map((p) => renderPoemCard(p)).join('')
+          : '<div class="card" style="text-align:center;color:#b6aecb">ديوانك فارغ حالياً — أنشِد قصيدة واضغط «حفظ بالديوان».</div>';
+        wirePoemActions(el, poemMap);
+      } else {
+        el.innerHTML = METERS.map((m) => `
+          <div class="card">
+            <h3 style="margin:0 0 6px;color:#f4df96">${m.name}</h3>
+            <div style="color:#d4af37;font-size:13.5px;margin-bottom:6px">${m.t}</div>
+            <div style="color:#e5dcf7;font-size:14.5px;line-height:1.8">${m.v}</div>
+          </div>`).join('');
+      }
+    }
+
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => {
+      state.tab = b.dataset.tab;
+      document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === state.tab));
+      render();
+    });
+
+    state.corpus = await fetch('./corpus.json').then((r) => r.json());
+    render();
+  })();
+  </script>
+</body>
+</html>

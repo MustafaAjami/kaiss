@@ -1,0 +1,15 @@
+{
+  "name": "قيس الشاعر — توليد الشعر العربي",
+  "short_name": "قيس الشاعر",
+  "description": "توليد القصائد والأبيات العربية العفيفة بـ 7 أنماط شعرية مع مجلس قيس والديوان والعروض.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0c0b1e",
+  "theme_color": "#0c0b1e",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
